@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano Dezembro 2026 | Flow Veículos × G30</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: #ffffff; }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-12">
+
+    <!-- Toast Notification (Sem alert nativo) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- TOPO DO PLANO DE VENDAS DE DEZEMBRO -->
+    <header class="bg-slate-900 text-white border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-orange-500 text-white tracking-wide">G30 × FLOW VEÍCULOS</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        Operação: 01/12 a 22/12 (19 dias úteis)
+                    </span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Planejamento de Vendas — Dezembro 2026</h1>
+            </div>
+
+            <!-- Seletor de Meta + Botões -->
+            <div class="flex flex-wrap items-center gap-2.5 no-print">
+                <div class="bg-slate-800 p-1 rounded-2xl border border-slate-700 flex items-center gap-1">
+                    <button onclick="setTarget(16)" id="btn-16" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
+                        Piso (16)
+                    </button>
+                    <button onclick="setTarget(20)" id="btn-20" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white shadow transition cursor-pointer">
+                        Meta (20)
+                    </button>
+                    <button onclick="setTarget(24)" id="btn-24" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
+                        Supermeta (24)
+                    </button>
+                </div>
+
+                <button onclick="window.print()" class="px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="printer" class="w-4 h-4"></i> PDF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL EM 5 BLOCOS VISUAIS -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-6 space-y-7">
+
+        <!-- ========================================================= -->
+        <!-- BLOCO 1: META DE DEZEMBRO (ATÉ 22/12)                     -->
+        <!-- ========================================================= -->
+        <section>
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-orange-500 text-white text-xs font-black flex items-center justify-center">1</span>
+                    Meta de Dezembro (01/12 a 22/12)
+                </h2>
+                <span class="text-xs font-semibold text-slate-500">Clique no topo para simular Piso, Meta ou Supermeta</span>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Meta de Carros -->
+                <div class="bg-orange-500 text-white rounded-3xl p-5 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-orange-100">Meta de Vendas</span>
+                        <div class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center">
+                            <i data-lucide="trophy" class="w-5 h-5 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="text-3xl sm:text-4xl font-black"><span id="kpi-sales">20</span> <span class="text-lg font-bold text-orange-100">carros</span></div>
+                        <p class="text-xs font-medium text-orange-100 mt-1" id="kpi-pace">Ritmo: ~1,1 venda por dia útil</p>
+                    </div>
+                </div>
+
+                <!-- Agendamentos SDR -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Agendamentos SDR</span>
+                        <div class="w-9 h-9 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="text-3xl sm:text-4xl font-black text-slate-900"><span id="kpi-appts-day">5</span><span class="text-lg font-bold text-slate-400">/dia</span></div>
+                        <p class="text-xs font-medium text-slate-500 mt-1"><span id="kpi-appts-month">92</span> agendamentos no mês</p>
+                    </div>
+                </div>
+
+                <!-- Visitas na Loja -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Visitas na Loja</span>
+                        <div class="w-9 h-9 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="store" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="text-3xl sm:text-4xl font-black text-slate-900"><span id="kpi-visits">63</span> <span class="text-lg font-bold text-slate-400">visitas</span></div>
+                        <p class="text-xs font-medium text-slate-500 mt-1" id="kpi-visits-sub">Média de ~3,3 visitas por dia</p>
+                    </div>
+                </div>
+
+                <!-- Ligações Ativas -->
+                <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ligações do Time</span>
+                        <div class="w-9 h-9 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="phone-outgoing" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="text-3xl sm:text-4xl font-black text-emerald-400"><span id="kpi-calls-day">44</span><span class="text-lg font-bold text-slate-400">/dia</span></div>
+                        <p class="text-xs text-slate-300 mt-1"><span id="kpi-calls-month">820</span> ligações até 22/12</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BLOCO 2: CAMPANHAS SEPARADAS POR SEMANA (ATÉ 22/12)       -->
+        <!-- ========================================================= -->
+        <section class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-orange-500 text-white text-xs font-black flex items-center justify-center">2</span>
+                    Campanhas Semanais — Sprint até 22/12
+                </h2>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-red-50 text-red-600 border border-red-100">
+                    Loja opera até 22/12 • Retorno 04/01
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Semana 1 -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-extrabold text-slate-500 uppercase">Sem 1 • 01 a 05/12</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-900 text-white" id="w1-goal">4 vendas</span>
+                        </div>
+                        <span class="inline-block text-[11px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md mb-1.5">CAMPANHA 1</span>
+                        <h3 class="font-extrabold text-slate-900 text-sm mb-2">Operação 13º na Entrada</h3>
+                        <ul class="space-y-1.5 text-xs text-slate-600 leading-relaxed">
+                            <li>• Anúncios focados em entrada facilitada com o 13º salário.</li>
+                            <li>• Repescagem ativa dos leads de Outubro e Novembro.</li>
+                            <li>• Seleção dos carros "isca" da Live.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Semana 2 -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-extrabold text-slate-500 uppercase">Sem 2 • 07 a 12/12</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-900 text-white" id="w2-goal">5 vendas</span>
+                        </div>
+                        <span class="inline-block text-[11px] font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-md mb-1.5">CAMPANHA 2</span>
+                        <h3 class="font-extrabold text-slate-900 text-sm mb-2">Semana da Super Troca</h3>
+                        <ul class="space-y-1.5 text-xs text-slate-600 leading-relaxed">
+                            <li>• Superavaliação do usado na troca + Troca com Troco.</li>
+                            <li>• Captação pesada para o <strong>Grupo VIP da Live</strong>.</li>
+                            <li>• Pré-aprovação de fichas nos bancos parceiros.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Semana 3 (Semana da Live) -->
+                <div class="rounded-2xl bg-orange-50/80 border-2 border-orange-400 p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-extrabold text-orange-700 uppercase">Sem 3 • 14 a 19/12</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-orange-500 text-white" id="w3-goal">8 vendas</span>
+                        </div>
+                        <span class="inline-block text-[11px] font-bold text-orange-800 bg-orange-200/80 px-2 py-0.5 rounded-md mb-1.5">CAMPANHA 3 • PICO</span>
+                        <h3 class="font-extrabold text-slate-900 text-sm mb-2">Mega Live + Feirão Pós-Live</h3>
+                        <ul class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                            <li>• <strong>Quarta 16/12 ou Quinta 17/12:</strong> Live de Fechamento de Ano.</li>
+                            <li>• <strong>Sexta e Sábado (18 e 19):</strong> Plantão presencial pós-live.</li>
+                            <li>• Última semana cheia p/ aprovar financiamentos.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Semana 4 (Reta Final) -->
+                <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-extrabold text-emerald-700 uppercase">Sem 4 • 21 e 22/12</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white" id="w4-goal">3 vendas</span>
+                        </div>
+                        <span class="inline-block text-[11px] font-bold text-emerald-800 bg-emerald-200/70 px-2 py-0.5 rounded-md mb-1.5">CAMPANHA 4 • SPRINT</span>
+                        <h3 class="font-extrabold text-slate-900 text-sm mb-2">Carro na Garagem no Natal</h3>
+                        <ul class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                            <li>• Oferta relâmpago para compras à vista, PIX ou cartão 18x.</li>
+                            <li>• Assinatura das fichas já aprovadas na semana 3.</li>
+                            <li>• Revisão e entrega imediata até terça (22/12).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BLOCO 3: PAPEL DA SDR (MÉTODO MAPA) × VENDEDORES          -->
+        <!-- ========================================================= -->
+        <section>
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-orange-500 text-white text-xs font-black flex items-center justify-center">3</span>
+                    Papel de Cada Função na Operação
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- PAPEL DA SDR -->
+                <div class="bg-white rounded-3xl p-6 border-2 border-indigo-100 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="headset" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-slate-900 text-base">Papel da SDR (Naara)</h3>
+                                    <p class="text-xs text-slate-500">Velocidade de atendimento + Qualificação + Agenda cheia</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0" id="role-sdr-badge">
+                                Meta: 5 agend./dia
+                            </span>
+                        </div>
+
+                        <div class="mt-4 space-y-3">
+                            <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-start gap-3">
+                                <i data-lucide="compass" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p class="text-xs font-extrabold text-indigo-950 uppercase tracking-wide">Regra de Ouro — Método MAPA</p>
+                                    <p class="text-xs text-indigo-900 mt-0.5 leading-relaxed">
+                                        Aplicar o <strong>Método MAPA em 100% dos leads recebidos</strong> (atendimento inicial em até 5 min) para investigar perfil, urgência, troca e forma de pagamento antes de passar ao vendedor.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                                <i data-lucide="calendar-plus" class="w-5 h-5 text-slate-700 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p class="text-xs font-extrabold text-slate-900">Converter Conversa em Visita Agendada</p>
+                                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                        Não negociar preço final pelo WhatsApp: conduzir o lead qualificado pelo MAPA direto para <strong>data e horário marcados na loja</strong>.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                                <i data-lucide="bell-ring" class="w-5 h-5 text-slate-700 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p class="text-xs font-extrabold text-slate-900">Confirmação Anti-Furo & Lista VIP da Live</p>
+                                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                        Ligar de manhã confirmando os agendados do dia e alimentar diariamente o Grupo VIP dos clientes interessados na Mega Live.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAPEL DOS VENDEDORES -->
+                <div class="bg-white rounded-3xl p-6 border-2 border-orange-100 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-orange-500 text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="handshake" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-slate-900 text-base">Papel dos Vendedores (Luciano + Time)</h3>
+                                    <p class="text-xs text-slate-500">Prospecção ativa + Experiência de loja + Fechamento</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-orange-50 text-orange-700 border border-orange-200 shrink-0">
+                                Ranking & Metas
+                            </span>
+                        </div>
+
+                        <div class="mt-4 space-y-3">
+                            <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-100 flex items-start gap-3">
+                                <i data-lucide="phone-call" class="w-5 h-5 text-orange-600 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p class="text-xs font-extrabold text-orange-950 uppercase tracking-wide">Hora de Ouro — Ligações Diárias (09h às 10h30)</p>
+                                    <p class="text-xs text-orange-900 mt-0.5 leading-relaxed">
+                                        Bloco obrigatório de ligações ativas todos os dias para repescar propostas em aberto, clientes que visitaram e carteira antiga.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                                <i data-lucide="car-front" class="w-5 h-5 text-slate-700 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p class="text-xs font-extrabold text-slate-900">Showroom Impecável + Test-Drive em 100% das Visitas</p>
+                                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                        Ler o resumo do Método MAPA antes do cliente chegar, deixar o carro separado na frente da loja e conduzir test-drive obrigatório.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                                <i data-lucide="file-check-2" class="w-5 h-5 text-slate-700 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p class="text-xs font-extrabold text-slate-900"> Coleta de Ficha na Hora & Fechamento</p>
+                                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                        Não deixar cliente sair "para pensar": puxar CPF/ficha na mesa com múltiplas opções bancárias e fechar com apoio da gerência.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BLOCO 4: ESTRATÉGIA DA LIVE DE FECHAMENTO DE ANO          -->
+        <!-- ========================================================= -->
+        <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-7 shadow-md">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-orange-500 text-white mb-2">
+                        <i data-lucide="radio" class="w-3.5 h-3.5"></i> AÇÃO ESPECIAL DE FIM DE ANO
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-black">Campanha: Mega Live de Fechamento de Ano</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">Estratégia em 3 fases para gerar pico de vendas e zerar pendências antes do dia 22/12</p>
+                </div>
+                <div class="bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 text-left md:text-right shrink-0">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">Data Ideal Sugerida</div>
+                    <div class="text-sm sm:text-base font-black text-orange-400">16/12 ou 17/12 às 19h30</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Fase 1: Pré-Live -->
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <span class="w-7 h-7 rounded-xl bg-blue-500/20 text-blue-300 font-black text-xs flex items-center justify-center border border-blue-400/30">1</span>
+                        <h3 class="font-extrabold text-sm text-white">Pré-Live (5 dias antes)</h3>
+                    </div>
+                    <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+                        <li class="flex items-start gap-2"><span class="text-orange-400 font-bold">▸</span> <span>Separar <strong>8 a 10 carros estrelas</strong> de giro rápido com condição real.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-orange-400 font-bold">▸</span> <span>Anúncios de captação levando para um <strong>Grupo VIP Silencioso</strong> no WhatsApp.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-orange-400 font-bold">▸</span> <span>Stories diários dando "spoiler" dos carros sem revelar o desconto final.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-orange-400 font-bold">▸</span> <span>SDR convidando todos os leads atendidos no mês para assistir.</span></li>
+                    </ul>
+                </div>
+
+                <!-- Fase 2: Durante a Live -->
+                <div class="bg-orange-500/15 border-2 border-orange-500/60 rounded-2xl p-5">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <span class="w-7 h-7 rounded-xl bg-orange-500 text-white font-black text-xs flex items-center justify-center">2</span>
+                        <h3 class="font-extrabold text-sm text-orange-300">Durante a Live (Ao Vivo)</h3>
+                    </div>
+                    <ul class="space-y-2 text-xs text-slate-200 leading-relaxed">
+                        <li class="flex items-start gap-2"><span class="text-orange-400 font-bold">▸</span> <span><strong>Gatilho Único:</strong> Bônus válido só para quem chamar na Live (Ex: Transferência grátis / Tanque cheio / Bônus na troca).</span></li>
+                        <li class="flex items-start gap-2"><span class="text-orange-400 font-bold">▸</span> <span><strong>QR Code na tela + Link no Grupo VIP</strong> liberando as ofertas carro a carro.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-orange-400 font-bold">▸</span> <span><strong>Mesa de Guerra:</strong> SDR e Vendedores na loja aprovando CPF na hora e anunciando "Carro Reservado" ao vivo.</span></li>
+                    </ul>
+                </div>
+
+                <!-- Fase 3: Pós-Live -->
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <span class="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-300 font-black text-xs flex items-center justify-center border border-emerald-400/30">3</span>
+                        <h3 class="font-extrabold text-sm text-white">Pós-Live (Plantão 48h)</h3>
+                    </div>
+                    <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+                        <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">▸</span> <span><strong>Ataque 24h:</strong> Ligar logo às 9h da manhã seguinte para todos que comentaram ou clicaram no link.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">▸</span> <span><strong>Plantão Sexta e Sábado:</strong> Loja decorada mantendo a condição da Live só mediante agendamento.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">▸</span> <span>Formalização imediata dos contratos para faturar antes de 22/12.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BLOCO 5: CALENDÁRIO DE TREINAMENTOS G30 — DEZEMBRO 2026   -->
+        <!-- ========================================================= -->
+        <section class="bg-[#082f25] text-white rounded-3xl p-6 sm:p-7 shadow-md border border-emerald-900">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                <div>
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-black bg-orange-500 text-white tracking-wider">AGENDA OFICIAL G30</span>
+                        <span class="text-xs font-semibold text-emerald-300">Dezembro 2026</span>
+                    </div>
+                    <h2 class="text-xl font-black tracking-tight flex items-center gap-2">
+                        5. Calendário de Treinamentos Obrigatórios
+                    </h2>
+                    <p class="text-xs text-emerald-200/80 mt-0.5">Clique nos treinamentos para marcar presença confirmada na agenda da equipe</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <!-- Evento 02/12 -->
+                <div onclick="toggleEvent(this)" class="cursor-pointer group rounded-2xl bg-[#0d3f32] hover:bg-[#114d3d] border border-amber-400/30 p-4 transition flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-[#07261e] border border-amber-400/30 flex flex-col items-center justify-center shrink-0">
+                        <span class="text-2xl font-black text-white leading-none">02</span>
+                        <span class="text-[10px] font-bold text-emerald-300 uppercase mt-1">Quarta</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-extrabold text-orange-400">🕙 10h00</span>
+                            <span class="event-status text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-emerald-200">Luciano & Vendedores</span>
+                        </div>
+                        <h3 class="font-black text-sm text-white mt-1 truncate">VENDEDOR TURBO</h3>
+                        <p class="text-xs text-emerald-200/80 truncate">Com Jeferson Gomes</p>
+                    </div>
+                </div>
+
+                <!-- Evento 04/12 -->
+                <div onclick="toggleEvent(this)" class="cursor-pointer group rounded-2xl bg-[#0d3f32] hover:bg-[#114d3d] border border-amber-400/30 p-4 transition flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-[#07261e] border border-amber-400/30 flex flex-col items-center justify-center shrink-0">
+                        <span class="text-2xl font-black text-white leading-none">04</span>
+                        <span class="text-[10px] font-bold text-emerald-300 uppercase mt-1">Sexta</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-extrabold text-orange-400">🕛 12h00</span>
+                            <span class="event-status text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">SDR Naara</span>
+                        </div>
+                        <h3 class="font-black text-sm text-white mt-1 truncate">FÁBRICA DE PRÉ-VENDAS</h3>
+                        <p class="text-xs text-emerald-200/80 truncate">Com Misael Carvalho</p>
+                    </div>
+                </div>
+
+                <!-- Evento 07/12 -->
+                <div onclick="toggleEvent(this)" class="cursor-pointer group rounded-2xl bg-[#0d3f32] hover:bg-[#114d3d] border border-amber-400/30 p-4 transition flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-[#07261e] border border-amber-400/30 flex flex-col items-center justify-center shrink-0">
+                        <span class="text-2xl font-black text-white leading-none">07</span>
+                        <span class="text-[10px] font-bold text-emerald-300 uppercase mt-1">Segunda</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-extrabold text-orange-400">🕙 10h00</span>
+                            <span class="event-status text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-emerald-200">Rafael (Estoque)</span>
+                        </div>
+                        <h3 class="font-black text-sm text-white mt-1 truncate">GIDEÃO: G30 CONECTA</h3>
+                        <p class="text-xs text-emerald-200/80 truncate">Com Daniel Fernandes</p>
+                    </div>
+                </div>
+
+                <!-- Evento 08/12 -->
+                <div onclick="toggleEvent(this)" class="cursor-pointer group rounded-2xl bg-[#0d3f32] hover:bg-[#114d3d] border border-amber-400/30 p-4 transition flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-[#07261e] border border-amber-400/30 flex flex-col items-center justify-center shrink-0">
+                        <span class="text-2xl font-black text-white leading-none">08</span>
+                        <span class="text-[10px] font-bold text-emerald-300 uppercase mt-1">Terça</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-extrabold text-orange-400">🕙 10h00</span>
+                            <span class="event-status text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/25 text-orange-200 border border-orange-400/30">Rafael & Hellen</span>
+                        </div>
+                        <h3 class="font-black text-sm text-white mt-1 truncate">ALINHAMENTO ESTRATÉGICO</h3>
+                        <p class="text-xs text-emerald-200/80 truncate">Com Guga Gadelha</p>
+                    </div>
+                </div>
+
+                <!-- Evento 10/12 -->
+                <div onclick="toggleEvent(this)" class="cursor-pointer group rounded-2xl bg-[#0d3f32] hover:bg-[#114d3d] border border-amber-400/30 p-4 transition flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-[#07261e] border border-amber-400/30 flex flex-col items-center justify-center shrink-0">
+                        <span class="text-2xl font-black text-white leading-none">10</span>
+                        <span class="text-[10px] font-bold text-emerald-300 uppercase mt-1">Quinta</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-extrabold text-orange-400">🕘 09h00</span>
+                            <span class="event-status text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/25 text-orange-200 border border-orange-400/30">Rafael & Hellen</span>
+                        </div>
+                        <h3 class="font-black text-sm text-white mt-1 truncate" title="RH na Loja: Alterações da Escala 6x1">RH: ESCALA 6X1 NA LOJA</h3>
+                        <p class="text-xs text-emerald-200/80 truncate">Com Patrick Bona</p>
+                    </div>
+                </div>
+
+                <!-- Evento 15/12 -->
+                <div onclick="toggleEvent(this)" class="cursor-pointer group rounded-2xl bg-[#0d3f32] hover:bg-[#114d3d] border border-amber-400/30 p-4 transition flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-[#07261e] border border-amber-400/30 flex flex-col items-center justify-center shrink-0">
+                        <span class="text-2xl font-black text-white leading-none">15</span>
+                        <span class="text-[10px] font-bold text-emerald-300 uppercase mt-1">Terça</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-extrabold text-orange-400">🕘 09h00</span>
+                            <span class="event-status text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500/25 text-pink-200 border border-pink-400/30">Hellen (Marketing)</span>
+                        </div>
+                        <h3 class="font-black text-sm text-white mt-1 truncate">PLANTÃO DE TRÁFEGO PAGO</h3>
+                        <p class="text-xs text-emerald-200/80 truncate">Com Wirley Lins</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Estado do Plano de Vendas de Dezembro (19 dias úteis até 22/12)
+        const state = {
+            days: 19,
+            stock: 30,
+            sales: 20,
+            visits: 63,
+            appts: 92,
+            calls: 820,
+            callsPerDay: 44,
+            apptsPerDay: 5
+        };
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border-l-4 border-emerald-400 text-sm font-semibold transition-all';
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function toggleEvent(card) {
+            const confirmed = card.classList.toggle('ring-2');
+            card.classList.toggle('ring-emerald-400');
+            if (confirmed) {
+                showToast('Treinamento marcado na agenda da equipe!');
+            }
+        }
+
+        /**
+         * Recalcula todo o plano de dezembro ao alternar entre Piso (16), Meta (20) e Supermeta (24)
+         */
+        function setTarget(targetSales) {
+            state.sales = targetSales;
+            state.visits = Math.ceil(targetSales / 0.32);
+            state.appts = Math.ceil(state.visits / 0.68);
+            state.calls = Math.ceil(state.appts / 0.112);
+            state.callsPerDay = Math.ceil(state.calls / state.days);
+            state.apptsPerDay = Math.round(state.appts / state.days);
+
+            const visitsPerDay = (state.visits / state.days).toFixed(1).replace('.', ',');
+            const salesPace = (targetSales / state.days).toFixed(1).replace('.', ',');
+
+            // Atualiza botões do topo
+            [16, 20, 24].forEach(val => {
+                const btn = document.getElementById(`btn-${val}`);
+                const label = val === 16 ? 'Piso (16)' : val === 20 ? 'Meta (20)' : 'Supermeta (24)';
+                btn.textContent = label;
+                if (val === targetSales) {
+                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white shadow transition cursor-pointer';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer';
+                }
+            });
+
+            // Atualiza Bloco 1 (Meta)
+            document.getElementById('kpi-sales').textContent = targetSales;
+            document.getElementById('kpi-pace').textContent = `Ritmo: ~${salesPace} venda(s) por dia útil`;
+            document.getElementById('kpi-appts-day').textContent = state.apptsPerDay;
+            document.getElementById('kpi-appts-month').textContent = state.appts;
+            document.getElementById('kpi-visits').textContent = state.visits;
+            document.getElementById('kpi-visits-sub').textContent = `Média de ~${visitsPerDay} visitas por dia`;
+            document.getElementById('kpi-calls-day').textContent = state.callsPerDay;
+            document.getElementById('kpi-calls-month').textContent = state.calls;
+
+            // Atualiza Bloco 2 (Campanhas Semanais)
+            const w1 = Math.round(targetSales * 0.20);
+            const w2 = Math.round(targetSales * 0.25);
+            const w3 = Math.round(targetSales * 0.40);
+            const w4 = Math.max(1, targetSales - (w1 + w2 + w3));
+
+            document.getElementById('w1-goal').textContent = `${w1} vendas`;
+            document.getElementById('w2-goal').textContent = `${w2} vendas`;
+            document.getElementById('w3-goal').textContent = `${w3} vendas`;
+            document.getElementById('w4-goal').textContent = `${w4} vendas`;
+
+            // Atualiza badge SDR
+            document.getElementById('role-sdr-badge').textContent = `Meta: ${state.apptsPerDay} agend./dia`;
+        }
+
+        window.onload = function () {
+            lucide.createIcons();
+            setTarget(20);
+        };
+    </script>
+</body>
+</html>
